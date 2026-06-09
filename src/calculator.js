@@ -8,11 +8,17 @@
  * - subtraction (subtract, -)
  * - multiplication (multiply, *)
  * - division (divide, /)
+ * - modulo (mod, %)
+ * - exponentiation / power (pow, power, ^, **)
+ * - square root (sqrt)
  *
  * Usage examples:
  *   node src/calculator.js add 2 3
  *   node src/calculator.js + 4 5
  *   node src/calculator.js divide 10 2
+ *   node src/calculator.js mod 7 3
+ *   node src/calculator.js pow 2 8
+ *   node src/calculator.js sqrt 9
  *
  * The script validates numeric input and returns a non-zero exit code on error.
  */
@@ -36,9 +42,27 @@ function divide(a, b) {
   return a / b;
 }
 
+function modulo(a, b) {
+  if (b === 0) {
+    throw new Error('Modulo by zero');
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  return Math.pow(base, exponent);
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new Error('Cannot take square root of negative number');
+  }
+  return Math.sqrt(n);
+}
+
 function printHelp() {
-  console.log('Usage: node src/calculator.js <operation> <num1> <num2>');
-  console.log('Operations: add (+), subtract (-), multiply (*), divide (/)');
+  console.log('Usage: node src/calculator.js <operation> <num1> <num2?>');
+  console.log('Operations: add (+), subtract (-), multiply (*), divide (/), mod (%), pow/power (^), sqrt');
 }
 
 function main(argv) {
@@ -49,13 +73,39 @@ function main(argv) {
     process.exit(0);
   }
 
+  const op = args[0];
+
+  // sqrt expects a single operand, other operations expect two
+  if (op === 'sqrt') {
+    if (args.length < 2) {
+      console.error('Error: missing argument. Expected: sqrt <num>');
+      printHelp();
+      process.exit(2);
+    }
+
+    const n = Number(args[1]);
+    if (Number.isNaN(n)) {
+      console.error('Error: operand must be a valid number.');
+      process.exit(3);
+    }
+
+    try {
+      const result = squareRoot(n);
+      console.log(result);
+      process.exit(0);
+    } catch (err) {
+      console.error('Error:', err.message);
+      process.exit(5);
+    }
+  }
+
+  // other ops require two operands
   if (args.length < 3) {
     console.error('Error: missing arguments. Expected: <operation> <num1> <num2>');
     printHelp();
     process.exit(2);
   }
 
-  const op = args[0];
   const a = Number(args[1]);
   const b = Number(args[2]);
 
@@ -85,6 +135,16 @@ function main(argv) {
       case '/':
         result = divide(a, b);
         break;
+      case 'mod':
+      case '%':
+        result = modulo(a, b);
+        break;
+      case 'pow':
+      case 'power':
+      case '^':
+      case '**':
+        result = power(a, b);
+        break;
       default:
         console.error(`Error: unknown operation "${op}".`);
         printHelp();
@@ -92,7 +152,6 @@ function main(argv) {
     }
 
     // Print result to stdout
-    // Use toPrecision if the result is a repeating decimal? Keep raw value for simplicity.
     console.log(result);
     process.exit(0);
   } catch (err) {
@@ -106,4 +165,4 @@ if (require.main === module) {
 }
 
 // Export functions for reuse and testing
-module.exports = { add, subtract, multiply, divide };
+module.exports = { add, subtract, multiply, divide, modulo, power, squareRoot };
